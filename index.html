@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University IT Security Quiz</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+  }
+
+  #quiz-container {
+    width: 90%;
+    max-width: 650px;
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.15);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .answer-btn {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #2196F3;
+    color: white;
+    font-size: 16px;
+    transition: 0.2s;
+  }
+
+  .answer-btn:hover { background-color: #1976D2; }
+
+  .correct { background-color: #4CAF50 !important; }
+  .incorrect { background-color: #f44336 !important; }
+
+  #next-btn, #start-btn, #open-feedback { padding: 12px 25px; margin-top: 15px; cursor: pointer; border: none;
+    border-radius: 5px;
+    background-color: #2196F3;
+    color: white;
+    font-size: 16px; }
+
+    #next-btn:hover, #start-btn:hover, #open-feedback:hover {background-color: #1976D2;}
+
+  #progress-bar-container {
+    width: 100%;
+    background: #ddd;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    height: 15px;
+    overflow: hidden;
+  }
+
+  #progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #4CAF50;
+    transition: width 0.3s ease;
+  }
+
+  #score-text {
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 15px;
+  }
+
+  #feedback-form {
+  display: none; /* hidden initially */
+  width: 100%;
+  background: white;
+  padding: 25px 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.15);
+  text-align: center;
+  margin-top: 20px;
+  flex-direction: column;
+}
+
+#feedback-form select, 
+#feedback-form textarea {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  margin-top: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+#feedback-form label {
+    text-align: left;
+    margin: 5px;
+}
+
+#submit-feedback {
+  padding: 12px 25px;
+  margin-top: 15px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  background-color: #2196F3;
+  color: white;
+  font-size: 16px;
+}
+
+#submit-feedback:hover {
+  background-color: #1976D2;
+}
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+  <div id="welcome-screen">
+    <h1>Security Awareness Quiz</h1>
+    <p>Test your cybersecurity knowledge. Click Start to begin.</p>
+    <button id="start-btn">Start Quiz</button>
+  </div>
+
+  <div id="question-screen" style="display:none; width: 100%;">
+    <div id="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+    <h2 id="question-text"></h2>
+    <div id="answer-buttons">
+      <button class="answer-btn" data-answer="A"></button>
+      <button class="answer-btn" data-answer="B"></button>
+      <button class="answer-btn" data-answer="C"></button>
+      <button class="answer-btn" data-answer="D"></button>
+    </div>
+    <p id="feedback-text" style="font-weight:bold;"></p>
+    <button id="next-btn" style="display:none;">Next</button>
+  </div>
+
+  <div id="score-screen" style="display:none;">
+    <h2>Quiz Completed!</h2>
+    <p id="score-text"></p>
+    <button id="open-feedback">Give Feedback</button>
+  </div>
+
+  <div id="feedback-form">
+  <h3>Quiz Feedback</h3>
+
+  <label>Clarity:
+    <select id="clarity">
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+  </label>
+
+  <label>Usefulness:
+    <select id="usefulness">
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+  </label>
+
+  <label>Usability:
+    <select id="usability">
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+  </label>
+
+  <label>Suggestions:
+    <textarea id="suggestions" placeholder="Type any suggestions here"></textarea>
+  </label>
+
+  <button id="submit-feedback">Submit Feedback</button>
+</div>
+</div>
+
+<script>
+const quizData = [
+  {question:"You need a password for a university lab system. Which is strongest?", options:{A:"Your birthdate + student ID", B:"Random 12+ character combination", C:"Password123!", D:"Two common words like LaptopRiver"}, correct:"B", feedback:"Random long passwords resist brute-force attacks."},
+  {question:"Multi-factor authentication (MFA) improves security by:", options:{A:"Making login slower", B:"Adding a second verification layer beyond passwords", C:"Only protecting email accounts", D:"Replacing passwords entirely"}, correct:"B", feedback:"MFA reduces risk even if the password is compromised."},
+  {question:"Safest method to store multiple passwords is:", options:{A:"Notebook", B:"Text file on desktop", C:"Reputable password manager", D:"Same password everywhere"}, correct:"C", feedback:"Password managers encrypt and safely store credentials."},
+  {question:"Reusing passwords across services is risky because:", options:{A:"It isn’t risky", B:"Compromise of one service can lead to others being breached", C:"Only affects personal accounts", D:"It speeds up login"}, correct:"B", feedback:"Reused passwords can allow attackers to access multiple accounts if one is leaked."},
+  {question:"You receive an email from IT asking for your password. Action?", options:{A:"Provide immediately", B:"Verify via official channels", C:"Forward to classmates", D:"Ignore without reporting"}, correct:"B", feedback:"Legitimate IT support will not ask for passwords; always verify."},
+  {question:"Phishing email contains a link that looks like your university portal. Best action?", options:{A:"Click it", B:"Type portal URL manually", C:"Forward to friends", D:"Ignore"}, correct:"B", feedback:"Manual navigation prevents credential theft from spoofed links."},
+  {question:"Urgent email with spelling mistakes asking to update account info is likely:", options:{A:"Genuine", B:"Phishing attempt", C:"Harmless spam", D:"Newsletter"}, correct:"B", feedback:"Phishing emails often contain errors and urgency to trick users."},
+  {question:"Suspicious attachment from unknown sender. Safest action?", options:{A:"Open immediately", B:"Scan with antivirus", C:"Forward to friends", D:"Delete without scanning"}, correct:"B", feedback:"Scanning unknown files reduces malware risk."},
+  {question:"Chat message claims you won a prize. You:", options:{A:"Click immediately", B:"Verify source and legitimacy", C:"Share with friends", D:"Ignore"}, correct:"B", feedback:"Always confirm links; attackers often impersonate trusted sources."},
+  {question:"On public Wi-Fi, to check emails securely:", options:{A:"Access directly", B:"Use a VPN", C:"Only HTTP websites", D:"Share files freely"}, correct:"B", feedback:"VPN encrypts traffic, preventing interception."},
+  {question:"A secure website is identified by:", options:{A:"http", B:"https + valid SSL certificate", C:"University logo", D:"Fast load"}, correct:"B", feedback:"HTTPS ensures encryption and authenticity of the site."},
+  {question:"Safest source for downloading software is:", options:{A:"Random pop-ups", B:"Official app store or verified site", C:"Unknown forums", D:"Email attachments"}, correct:"B", feedback:"Trusted sources reduce malware risk."},
+  {question:"Best approach to back up sensitive files is:", options:{A:"External drive only", B:"Cloud only", C:"Both cloud and encrypted external drive", D:"Email attachments"}, correct:"C", feedback:"Multiple secure backups protect against loss or ransomware."},
+  {question:"Lab computer lost. First step?", options:{A:"Ignore", B:"Change passwords & report IT", C:"Wait to see if returned", D:"Only worry later"}, correct:"B", feedback:"Immediate action prevents unauthorized access."},
+  {question:"Why are software updates important?", options:{A:"Only for new features", B:"Patch security vulnerabilities", C:"Optional", D:"Slow attackers"}, correct:"B", feedback:"Updates fix security flaws exploited by attackers."},
+  {question:"Safest method to secure mobile device?", options:{A:"No lock screen", B:"Strong PIN/biometrics", C:"Share passcodes", D:"Disable security"}, correct:"B", feedback:"Prevents unauthorized access if lost or stolen."},
+  {question:"Stranger calls claiming to be IT. Action?", options:{A:"Give password", B:"Verify identity first", C:"Hang up", D:"Call friend"}, correct:"B", feedback:"Social engineering exploits trust; verification protects you."},
+  {question:"Unusual outbound traffic on lab server. First step?", options:{A:"Ignore", B:"Disconnect & notify admin", C:"Share with classmates", D:"Restart server"}, correct:"B", feedback:"Immediate reporting allows investigation and containment."},
+  {question:"Prompted to install browser extension from unknown source. Action?", options:{A:"Install immediately", B:"Check reviews & official site", C:"Share", D:"Ignore all"}, correct:"B", feedback:"Verifying source prevents malware installation."},
+  {question:"Suspicious link on chat app. Safest response?", options:{A:"Click immediately", B:"Ask friends", C:"Do not click & report/block", D:"Share to see reactions"}, correct:"C", feedback:"Avoid clicking unknown links and report to reduce risk."}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const welcomeScreen = document.getElementById("welcome-screen");
+const questionScreen = document.getElementById("question-screen");
+const scoreScreen = document.getElementById("score-screen");
+const questionText = document.getElementById("question-text");
+const answerButtons = document.querySelectorAll(".answer-btn");
+const feedbackText = document.getElementById("feedback-text");
+const nextBtn = document.getElementById("next-btn");
+const scoreText = document.getElementById("score-text");
+const startBtn = document.getElementById("start-btn");
+const progressBar = document.getElementById("progress-bar");
+
+startBtn.addEventListener("click", startQuiz);
+nextBtn.addEventListener("click", nextQuestion);
+
+function startQuiz(){
+  welcomeScreen.style.display = "none";
+  questionScreen.style.display = "block";
+  currentQuestion = 0;
+  score = 0;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = quizData[currentQuestion];
+  questionText.textContent = `${currentQuestion+1}. ${q.question}`;
+  answerButtons.forEach(btn => {
+    btn.textContent = `${btn.dataset.answer}: ${q.options[btn.dataset.answer]}`;
+    btn.classList.remove("correct","incorrect");
+    btn.disabled = false;
+  });
+  feedbackText.textContent = "";
+  nextBtn.style.display = "none";
+  updateProgressBar();
+}
+
+answerButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const q = quizData[currentQuestion];
+    if(btn.dataset.answer === q.correct){
+      btn.classList.add("correct");
+      score++;
+    } else {
+      btn.classList.add("incorrect");
+      document.querySelector(`[data-answer="${q.correct}"]`).classList.add("correct");
+    }
+    feedbackText.textContent = q.feedback;
+    answerButtons.forEach(b => b.disabled = true);
+    nextBtn.style.display = "inline-block";
+  });
+});
+
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion < quizData.length){
+    showQuestion();
+  } else {
+    showScore();
+  }
+}
+
+function updateProgressBar(){
+  const percent = ((currentQuestion)/quizData.length)*100;
+  progressBar.style.width = percent + "%";
+  
+  // Color gradient: green → yellow → red
+  if(percent < 40){
+    progressBar.style.backgroundColor = "#f44336"; // red
+  } else if(percent < 70){
+    progressBar.style.backgroundColor = "#FFC107"; // yellow
+  } else {
+    progressBar.style.backgroundColor = "#4CAF50"; // green
+  }
+}
+
+function showScore(){
+  questionScreen.style.display = "none";
+  scoreScreen.style.display = "block";
+
+  const percentScore = Math.round((score/quizData.length)*100);
+
+  let message =
+    percentScore >= 80 ? "Excellent work!" :
+    percentScore >= 60 ? "Good job!" :
+    "Needs improvement.";
+
+  scoreText.textContent =
+    `You scored ${score} out of ${quizData.length} (${percentScore}%). ${message}`;
+
+  progressBar.style.width = "100%";
+
+  document.getElementById("feedback-form").style.display = "none";
+}
+
+document.getElementById("open-feedback").addEventListener("click", () => {
+  scoreScreen.style.display = "none";
+  document.getElementById("feedback-form").style.display = "flex";
+});
+
+document.getElementById("submit-feedback").addEventListener("click", function() {
+
+  const percentScore = Math.round((score/quizData.length)*100);
+
+  const formData = new FormData();
+  formData.append("entry.1031732320", percentScore);
+  formData.append("entry.1581900687", document.getElementById("usefulness").value);
+  formData.append("entry.340272563", document.getElementById("clarity").value);
+  formData.append("entry.706808618", document.getElementById("usability").value);
+  formData.append("entry.1447723580", document.getElementById("suggestions").value);
+
+  fetch("https://docs.google.com/forms/d/e/1FAIpQLScgz-t1JfPGovs9Fn-Tz9d4Q_V5D_JkCoAN87PhLLraAskUsg/formResponse", {
+    method: "POST",
+    body: formData,
+    mode: "no-cors"
+  });
+
+  // show temporary thank-you message
+  const feedbackForm = document.getElementById("feedback-form");
+  feedbackForm.innerHTML = "<h3>Thank you for your feedback!</h3>";
+
+  // after 3 seconds, hide form and return to welcome screen
+  setTimeout(() => {
+    // restore original feedback form HTML
+    feedbackForm.innerHTML = `
+      <h3>Quiz Feedback</h3>
+      <label>Clarity:
+        <select id="clarity">
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </label>
+      <label>Usefulness:
+        <select id="usefulness">
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </label>
+      <label>Usability:
+        <select id="usability">
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </label>
+      <label>Suggestions:
+        <textarea id="suggestions" placeholder="Type any suggestions here"></textarea>
+      </label>
+      <button id="submit-feedback">Submit Feedback</button>
+    `;
+    feedbackForm.style.display = "none";
+    welcomeScreen.style.display = "block";
+
+    // reattach listener for the new button
+    document.getElementById("submit-feedback").addEventListener("click", arguments.callee);
+
+  }, 3000);
+
+});
+</script>
+
+</body>
+</html>
